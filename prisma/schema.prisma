@@ -1,0 +1,145 @@
+// Prisma Schema for EcoFinds - Sustainable Marketplace
+// This schema defines the database structure for a marketplace like OLX
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+  // For PostgreSQL, use:
+  // provider = "postgresql"
+  // url      = env("DATABASE_URL")
+}
+
+// User model - represents both buyers and sellers
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  phone        String?
+  avatar       String?
+  isVerified   Boolean  @default(false) @map("is_verified")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  products     Product[] @relation("UserProducts")
+  purchases    Purchase[] @relation("UserPurchases")
+  reviews      Review[] @relation("UserReviews")
+  receivedReviews Review[] @relation("UserReceivedReviews")
+
+  @@map("users")
+}
+
+// Product model - represents items for sale
+model Product {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  price       Float
+  imageUrl    String?  @map("image_url")
+  category    Category
+  condition   Condition @default(GOOD)
+  status      ProductStatus @default(AVAILABLE)
+  location    String?
+  isNegotiable Boolean @default(true) @map("is_negotiable")
+  views       Int     @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Foreign key
+  sellerId    Int      @map("seller_id")
+  seller      User     @relation("UserProducts", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // Relations
+  purchases   Purchase[]
+  reviews     Review[]
+
+  @@map("products")
+}
+
+// Purchase model - represents completed transactions
+model Purchase {
+  id         Int      @id @default(autoincrement())
+  finalPrice Float    @map("final_price")
+  status     PurchaseStatus @default(PENDING)
+  notes      String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Foreign keys
+  buyerId    Int      @map("buyer_id")
+  productId  Int      @map("product_id")
+  
+  // Relations
+  buyer      User     @relation("UserPurchases", fields: [buyerId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("purchases")
+}
+
+// Review model - for user ratings and feedback
+model Review {
+  id        Int      @id @default(autoincrement())
+  rating    Int      // 1-5 stars
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Foreign keys
+  reviewerId Int     @map("reviewer_id")
+  reviewedId Int     @map("reviewed_id")
+  productId  Int?    @map("product_id")
+  
+  // Relations
+  reviewer   User    @relation("UserReviews", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewed   User    @relation("UserReceivedReviews", fields: [reviewedId], references: [id], onDelete: Cascade)
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@map("reviews")
+}
+
+// Enums for better type safety
+enum Category {
+  ELECTRONICS
+  FURNITURE
+  CLOTHING
+  BOOKS
+  VEHICLES
+  HOME_GARDEN
+  SPORTS
+  TOYS
+  OTHER
+
+  @@map("categories")
+}
+
+enum Condition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  POOR
+
+  @@map("conditions")
+}
+
+enum ProductStatus {
+  AVAILABLE
+  SOLD
+  RESERVED
+  DELETED
+
+  @@map("product_statuses")
+}
+
+enum PurchaseStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+
+  @@map("purchase_statuses")
+}

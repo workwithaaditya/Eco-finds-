@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoFinds | Marketplace - Sustainable Shopping</title>
+  <link rel="stylesheet" href="buy.css">
+  <style>
+    .marketplace-header {
+      background: linear-gradient(135deg, #2e7d32, #4caf50);
+      color: white;
+      padding: 2rem 0;
+      text-align: center;
+    }
+    
+    .filters {
+      background: #f5f5f5;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      border-radius: 8px;
+    }
+    
+    .filter-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .filter-group label {
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    
+    .filter-group select,
+    .filter-group input {
+      padding: 0.5rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+    
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .product-card {
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      background: white;
+    }
+    
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .product-image {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #666;
+    }
+    
+    .product-content {
+      padding: 1rem;
+    }
+    
+    .product-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+    
+    .product-price {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #2e7d32;
+      margin-bottom: 0.5rem;
+    }
+    
+    .product-meta {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.8rem;
+    }
+    
+    .meta-tag {
+      background: #e8f5e8;
+      padding: 0.2rem 0.5rem;
+      border-radius: 12px;
+      color: #2e7d32;
+    }
+    
+    .product-description {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      line-height: 1.4;
+    }
+    
+    .product-seller {
+      font-size: 0.8rem;
+      color: #888;
+      margin-bottom: 1rem;
+    }
+    
+    .product-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background-color 0.2s;
+    }
+    
+    .btn-primary {
+      background: #2e7d32;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #1b5e20;
+    }
+    
+    .btn-secondary {
+      background: #e0e0e0;
+      color: #333;
+    }
+    
+    .btn-secondary:hover {
+      background: #d0d0d0;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      font-size: 1.1rem;
+      color: #666;
+    }
+    
+    .no-products {
+      text-align: center;
+      padding: 3rem;
+      color: #666;
+    }
+    
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+    
+    .auth-actions {
+      text-align: center;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 class="logo">🌿 EcoFinds</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="marketplace.html" class="active">Marketplace</a>
+      <a href="sell.html">Sell</a>
+      <a href="mypurchases.html" id="nav-purchases">My Purchases</a>
+      <a href="#" id="nav-auth">Login</a>
+    </nav>
+  </header>
+
+  <div class="marketplace-header">
+    <h2>🛍️ Sustainable Marketplace</h2>
+    <p>Discover eco-friendly products from our community</p>
+  </div>
+
+  <main style="padding: 1rem 2rem;">
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-row">
+        <div class="filter-group">
+          <label>Search</label>
+          <input type="text" id="searchInput" placeholder="Search products...">
+        </div>
+        
+        <div class="filter-group">
+          <label>Category</label>
+          <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="ELECTRONICS">Electronics</option>
+            <option value="FURNITURE">Furniture</option>
+            <option value="CLOTHING">Clothing</option>
+            <option value="BOOKS">Books</option>
+            <option value="VEHICLES">Vehicles</option>
+            <option value="HOME_GARDEN">Home & Garden</option>
+            <option value="SPORTS">Sports</option>
+            <option value="TOYS">Toys</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>Condition</label>
+          <select id="conditionFilter">
+            <option value="">All Conditions</option>
+            <option value="NEW">New</option>
+            <option value="LIKE_NEW">Like New</option>
+            <option value="GOOD">Good</option>
+            <option value="FAIR">Fair</option>
+            <option value="POOR">Poor</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>Max Price (₹)</label>
+          <input type="number" id="maxPriceFilter" placeholder="10000" min="0">
+        </div>
+        
+        <div class="filter-group">
+          <label>Sort By</label>
+          <select id="sortFilter">
+            <option value="createdAt:desc">Newest First</option>
+            <option value="createdAt:asc">Oldest First</option>
+            <option value="price:asc">Price: Low to High</option>
+            <option value="price:desc">Price: High to Low</option>
+            <option value="views:desc">Most Viewed</option>
+          </select>
+        </div>
+        
+        <button id="applyFilters" class="btn btn-primary">Apply Filters</button>
+        <button id="clearFilters" class="btn btn-secondary">Clear</button>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="loading" class="loading">Loading products...</div>
+    <div id="productGrid" class="product-grid" style="display: none;"></div>
+    <div id="noProducts" class="no-products" style="display: none;">
+      <h3>No products found</h3>
+      <p>Try adjusting your filters or check back later for new listings.</p>
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination" class="pagination"></div>
+
+    <!-- Auth message for guests -->
+    <div id="authMessage" class="auth-actions" style="display: none;">
+      <p>Want to buy or sell? <a href="login.html">Login</a> or <a href="signup.html">Sign up</a> to get started!</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>🌿 EcoFinds &copy; 2025 | Building a sustainable future</p>
+  </footer>
+
+  <script src="public/js/api.js"></script>
+  <script>
+    let currentPage = 1;
+    let currentFilters = {};
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavigation();
+      setupEventListeners();
+      loadProducts();
+    });
+
+    function setupEventListeners() {
+      // Filter event listeners
+      document.getElementById('applyFilters').addEventListener('click', applyFilters);
+      document.getElementById('clearFilters').addEventListener('click', clearFilters);
+      
+      // Enter key for search
+      document.getElementById('searchInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') applyFilters();
+      });
+    }
+
+    function updateNavigation() {
+      const navAuth = document.getElementById('nav-auth');
+      const navPurchases = document.getElementById('nav-purchases');
+      const authMessage = document.getElementById('authMessage');
+      
+      if (auth.isAuthenticated()) {
+        const user = auth.getUser();
+        navAuth.textContent = `Hello, ${user.name}`;
+        navAuth.href = '#';
+        navAuth.onclick = (e) => {
+          e.preventDefault();
+          if (confirm('Logout?')) auth.logout();
+        };
+        navPurchases.style.display = 'inline';
+        authMessage.style.display = 'none';
+      } else {
+        navAuth.textContent = 'Login';
+        navAuth.href = 'login.html';
+        navPurchases.style.display = 'none';
+        authMessage.style.display = 'block';
+      }
+    }
+
+    async function loadProducts(page = 1) {
+      try {
+        showLoading(true);
+        
+        const params = new URLSearchParams({
+          page: page.toString(),
+          limit: '12',
+          ...currentFilters
+        });
+        
+        const response = await apiRequest(`/products?${params}`);
+        
+        if (response.success) {
+          displayProducts(response.data.products);
+          displayPagination(response.data);
+          currentPage = page;
+        }
+        
+      } catch (error) {
+        console.error('Error loading products:', error);
+        showError('Failed to load products. Please try again.');
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function displayProducts(products) {
+      const grid = document.getElementById('productGrid');
+      const noProducts = document.getElementById('noProducts');
+      
+      if (products.length === 0) {
+        grid.style.display = 'none';
+        noProducts.style.display = 'block';
+        return;
+      }
+      
+      grid.style.display = 'grid';
+      noProducts.style.display = 'none';
+      
+      grid.innerHTML = products.map(product => `
+        <div class="product-card">
+          <div class="product-image">
+            ${getProductIcon(product.category)}
+          </div>
+          <div class="product-content">
+            <div class="product-title">${escapeHtml(product.title)}</div>
+            <div class="product-price">${formatCurrency(product.price)}</div>
+            <div class="product-meta">
+              <span class="meta-tag">${product.category.replace('_', ' ')}</span>
+              <span class="meta-tag">${product.condition.replace('_', ' ')}</span>
+              ${product.isNegotiable ? '<span class="meta-tag">Negotiable</span>' : ''}
+            </div>
+            <div class="product-description">
+              ${escapeHtml(product.description.substring(0, 100))}${product.description.length > 100 ? '...' : ''}
+            </div>
+            <div class="product-seller">
+              By ${escapeHtml(product.seller.name)} ${product.seller.isVerified ? '✓' : ''}
+              ${product.location ? `• ${escapeHtml(product.location)}` : ''}
+            </div>
+            <div class="product-actions">
+              ${auth.isAuthenticated() ? 
+                `<button class="btn btn-primary" onclick="buyProduct(${product.id})">
+                  💰 Buy Now
+                </button>
+                <button class="btn btn-secondary" onclick="viewProduct(${product.id})">
+                  👁️ View Details
+                </button>` :
+                `<button class="btn btn-secondary" onclick="showLoginRequired()">
+                  🔒 Login to Buy
+                </button>`
+              }
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function displayPagination(data) {
+      const pagination = document.getElementById('pagination');
+      const totalPages = Math.ceil(data.total / data.limit);
+      
+      if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+      }
+      
+      let paginationHTML = '';
+      
+      // Previous button
+      if (data.page > 1) {
+        paginationHTML += `<button class="btn btn-secondary" onclick="loadProducts(${data.page - 1})">← Previous</button>`;
+      }
+      
+      // Page numbers
+      for (let i = Math.max(1, data.page - 2); i <= Math.min(totalPages, data.page + 2); i++) {
+        paginationHTML += `<button class="btn ${i === data.page ? 'btn-primary' : 'btn-secondary'}" onclick="loadProducts(${i})">${i}</button>`;
+      }
+      
+      // Next button
+      if (data.page < totalPages) {
+        paginationHTML += `<button class="btn btn-secondary" onclick="loadProducts(${data.page + 1})">Next →</button>`;
+      }
+      
+      pagination.innerHTML = paginationHTML;
+    }
+
+    function applyFilters() {
+      currentFilters = {};
+      
+      const search = document.getElementById('searchInput').value.trim();
+      const category = document.getElementById('categoryFilter').value;
+      const condition = document.getElementById('conditionFilter').value;
+      const maxPrice = document.getElementById('maxPriceFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+      
+      if (search) currentFilters.search = search;
+      if (category) currentFilters.category = category;
+      if (condition) currentFilters.condition = condition;
+      if (maxPrice) currentFilters.maxPrice = maxPrice;
+      
+      if (sort) {
+        const [sortBy, sortOrder] = sort.split(':');
+        currentFilters.sortBy = sortBy;
+        currentFilters.sortOrder = sortOrder;
+      }
+      
+      loadProducts(1);
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = '';
+      document.getElementById('conditionFilter').value = '';
+      document.getElementById('maxPriceFilter').value = '';
+      document.getElementById('sortFilter').value = 'createdAt:desc';
+      
+      currentFilters = {};
+      loadProducts(1);
+    }
+
+    async function buyProduct(productId) {
+      if (!auth.isAuthenticated()) {
+        showLoginRequired();
+        return;
+      }
+      
+      if (!confirm('Are you sure you want to buy this product?')) {
+        return;
+      }
+      
+      try {
+        const response = await apiRequest(`/products/${productId}/buy`, {
+          method: 'POST',
+          body: JSON.stringify({})
+        });
+        
+        if (response.success) {
+          showNotification('Product purchased successfully! 🎉', 'success');
+          loadProducts(currentPage); // Refresh current page
+        }
+        
+      } catch (error) {
+        console.error('Purchase error:', error);
+        showNotification(error.message || 'Purchase failed. Please try again.', 'error');
+      }
+    }
+
+    function viewProduct(productId) {
+      window.open(`product-detail.html?id=${productId}`, '_blank');
+    }
+
+    function showLoginRequired() {
+      showNotification('Please login to purchase products', 'warning');
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 2000);
+    }
+
+    function getProductIcon(category) {
+      const icons = {
+        'ELECTRONICS': '💻',
+        'FURNITURE': '🪑',
+        'CLOTHING': '👕',
+        'BOOKS': '📚',
+        'VEHICLES': '🚗',
+        'HOME_GARDEN': '🏠',
+        'SPORTS': '⚽',
+        'TOYS': '🧸',
+        'OTHER': '📦'
+      };
+      return icons[category] || '📦';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function showLoading(loading) {
+      document.getElementById('loading').style.display = loading ? 'block' : 'none';
+      document.getElementById('productGrid').style.display = loading ? 'none' : 'grid';
+    }
+
+    function showError(message) {
+      document.getElementById('productGrid').innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+          <h3>Error</h3>
+          <p>${message}</p>
+          <button class="btn btn-primary" onclick="loadProducts(1)">Try Again</button>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

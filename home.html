@@ -3,39 +3,252 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoFinds | Home</title>
+  <title>EcoFinds | Dashboard - Sustainable Marketplace</title>
   <link rel="stylesheet" href="home.css">
+  <style>
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .welcome-section {
+      text-align: center;
+      padding: 3rem 0;
+      background: linear-gradient(135deg, #e8f5e8, #f1f8e9);
+      border-radius: 12px;
+      margin-bottom: 2rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+    }
+    .stat-number {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #2e7d32;
+      display: block;
+    }
+    .stat-label {
+      color: #666;
+      margin-top: 0.5rem;
+    }
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+    .action-btn {
+      display: block;
+      padding: 1.5rem;
+      background: #2e7d32;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+    .action-btn:hover {
+      background: #1b5e20;
+    }
+    .action-btn.secondary {
+      background: #4caf50;
+    }
+    .action-btn.secondary:hover {
+      background: #45a049;
+    }
+    .guest-message {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin: 2rem 0;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
   <header>
     <h1 class="logo">🌿 EcoFinds</h1>
     <nav>
-      <a href="home.html">Home</a>
-      <a href="buy.html">Buy</a>
-      <a href="sell.html">Sell</a>
-      <a href="mypurchases.html">My Purchases</a>
-      <a href="sustainability.html">Sustainability</a>
-      <a href="about.html">About</a>
+      <a href="home.html" class="active">Home</a>
+      <a href="marketplace.html">Marketplace</a>
+      <a href="sell.html" id="nav-sell">Sell</a>
+      <a href="mypurchases.html" id="nav-purchases" style="display: none;">My Purchases</a>
+      <a href="#" id="nav-auth">Login</a>
     </nav>
   </header>
 
-  <main>
-    <!-- Hero Section with Centered Buttons -->
-    <section class="hero">
-      <h2 class="hero-text">Welcome to <span>EcoFinds</span></h2>
+  <main class="dashboard-container">
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+      <h2 class="hero-text">Welcome to <span style="color: #2e7d32;">EcoFinds</span></h2>
       <p class="tagline">Your marketplace for sustainable shopping — Buy, Sell, Reuse ♻️</p>
-      
-      <div class="btn-container center">
-        <a href="buy.html" class="btn buy-btn">Buy</a>
-        <a href="sell.html" class="btn sell-btn">Sell</a>
+      <p style="margin-top: 1rem; color: #666;">Building a greener future, one transaction at a time</p>
+    </section>
+
+    <!-- Guest Message -->
+    <div id="guestMessage" class="guest-message">
+      <h3>🌱 Join the Sustainable Community</h3>
+      <p>Login or sign up to start buying and selling eco-friendly products!</p>
+      <div style="margin-top: 1rem;">
+        <a href="login.html" style="margin-right: 1rem; padding: 0.5rem 1rem; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px;">Login</a>
+        <a href="signup.html" style="padding: 0.5rem 1rem; background: #4caf50; color: white; text-decoration: none; border-radius: 4px;">Sign Up</a>
+      </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" style="display: none;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-number" id="totalProducts">-</span>
+          <span class="stat-label">Your Products Listed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="totalPurchases">-</span>
+          <span class="stat-label">Your Purchases</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="totalViews">-</span>
+          <span class="stat-label">Total Product Views</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="activeListing">-</span>
+          <span class="stat-label">Active Listings</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions">
+      <a href="marketplace.html" class="action-btn">
+        🛍️ Browse Marketplace
+      </a>
+      <a href="sell.html" class="action-btn secondary" id="sellAction">
+        📦 Sell Your Items
+      </a>
+      <a href="marketplace.html?category=ELECTRONICS" class="action-btn">
+        💻 Electronics
+      </a>
+      <a href="marketplace.html?category=FURNITURE" class="action-btn secondary">
+        🪑 Furniture
+      </a>
+    </section>
+
+    <!-- Mission Statement -->
+    <section style="text-align: center; margin: 3rem 0; padding: 2rem; background: #f5f5f5; border-radius: 8px;">
+      <h3 style="color: #2e7d32; margin-bottom: 1rem;">Our Mission</h3>
+      <p style="color: #666; line-height: 1.6;">EcoFinds promotes circular economy by connecting people who want to give their items a second life with those looking for sustainable alternatives. Every transaction on our platform helps reduce waste and supports environmental conservation.</p>
+      <div style="margin-top: 1.5rem;">
+        <span style="font-size: 2rem;">♻️</span>
+        <span style="font-size: 2rem;">🌱</span>
+        <span style="font-size: 2rem;">🤝</span>
+        <span style="font-size: 2rem;">🌍</span>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>© 2025 EcoFinds | Building a greener future 🌱</p>
+    <p>🌿 EcoFinds © 2025 | Building a greener future 🌱</p>
   </footer>
-  <!-- jQuery CDN -->
 
+  <script src="public/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavigation();
+      loadDashboard();
+    });
+
+    function updateNavigation() {
+      const navAuth = document.getElementById('nav-auth');
+      const navPurchases = document.getElementById('nav-purchases');
+      const navSell = document.getElementById('nav-sell');
+      const guestMessage = document.getElementById('guestMessage');
+      const userDashboard = document.getElementById('userDashboard');
+      const sellAction = document.getElementById('sellAction');
+      
+      if (auth.isAuthenticated()) {
+        const user = auth.getUser();
+        navAuth.textContent = `Hello, ${user.name}`;
+        navAuth.href = '#';
+        navAuth.onclick = (e) => {
+          e.preventDefault();
+          if (confirm('Logout?')) auth.logout();
+        };
+        navPurchases.style.display = 'inline';
+        guestMessage.style.display = 'none';
+        userDashboard.style.display = 'block';
+        
+        // Load user stats
+        loadUserStats();
+      } else {
+        navAuth.textContent = 'Login';
+        navAuth.href = 'login.html';
+        navPurchases.style.display = 'none';
+        guestMessage.style.display = 'block';
+        userDashboard.style.display = 'none';
+        
+        // Update sell action for guests
+        sellAction.onclick = (e) => {
+          e.preventDefault();
+          showNotification('Please login to sell products', 'warning');
+          setTimeout(() => window.location.href = 'login.html', 1500);
+        };
+      }
+    }
+
+    function loadDashboard() {
+      // This function intentionally doesn't load any products initially
+      // Users should go to marketplace.html to browse products
+      console.log('Dashboard loaded - clean homepage as requested');
+    }
+
+    async function loadUserStats() {
+      if (!auth.isAuthenticated()) return;
+      
+      try {
+        // Get user's products
+        const productsResponse = await apiRequest('/products/my-products');
+        if (productsResponse.success) {
+          const products = productsResponse.data;
+          document.getElementById('totalProducts').textContent = products.length;
+          
+          const activeProducts = products.filter(p => p.status === 'AVAILABLE');
+          document.getElementById('activeListing').textContent = activeProducts.length;
+          
+          const totalViews = products.reduce((sum, p) => sum + p.views, 0);
+          document.getElementById('totalViews').textContent = totalViews;
+        }
+        
+        // Get user's purchases
+        const purchasesResponse = await apiRequest('/purchases/my-purchases');
+        if (purchasesResponse.success) {
+          document.getElementById('totalPurchases').textContent = purchasesResponse.data.length;
+        }
+        
+      } catch (error) {
+        console.error('Error loading user stats:', error);
+        // Set default values on error
+        document.getElementById('totalProducts').textContent = '0';
+        document.getElementById('totalPurchases').textContent = '0';
+        document.getElementById('totalViews').textContent = '0';
+        document.getElementById('activeListing').textContent = '0';
+      }
+    }
+  </script>
 </body>
 </html>

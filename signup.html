@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoFinds | Sign Up</title>
+  <title>EcoFinds | Sign Up - Join Sustainable Marketplace</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,17 +11,152 @@
     <div class="auth-box">
       <h1 class="logo">🌿 EcoFinds</h1>
       <p class="tagline">Join the sustainable shopping movement</p>
-      <form action="home.html">
-        <input type="text" placeholder="Full Name" required>
-        <input type="email" placeholder="Email" required>
-        <input type="password" placeholder="Password" required>
-        <input type="password" placeholder="Confirm Password" required>
-        <button type="submit" class="btn">Sign Up</button>
-        <p class="switch">Already have an account? <a href="index.html">Login</a></p>
+      
+      <form id="signupForm">
+        <div class="form-group">
+          <input type="text" id="name" placeholder="Your Name" required>
+          <span class="error-message" id="nameError"></span>
+        </div>
+        
+        <div class="form-group">
+          <input type="email" id="email" placeholder="Email Address" required>
+          <span class="error-message" id="emailError"></span>
+        </div>
+        
+        <div class="form-group">
+          <input type="password" id="password" placeholder="Password (min 6 characters)" required>
+          <span class="error-message" id="passwordError"></span>
+        </div>
+        
+        <div class="form-group">
+          <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+          <span class="error-message" id="confirmPasswordError"></span>
+        </div>
+        
+        <button type="submit" class="btn" id="signupBtn">
+          <span id="signupText">Sign Up</span>
+          <span id="signupSpinner" class="spinner" style="display: none;">⏳</span>
+        </button>
+        
+        <div class="error-message" id="generalError"></div>
+        
+        <p class="switch">Already have an account? <a href="login.html">Login</a></p>
       </form>
     </div>
   </div>
 
+  <script src="public/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const signupForm = document.getElementById('signupForm');
+      
+      // Check if already logged in
+      if (auth.isAuthenticated()) {
+        window.location.href = '/home.html';
+        return;
+      }
 
+      signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Clear previous errors
+        clearErrors();
+        
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        if (!validateForm(name, email, password, confirmPassword)) {
+          return;
+        }
+        
+        try {
+          setLoading(true);
+          
+          const requestBody = { name, email, password };
+          
+          console.log('Attempting signup with:', { name, email }); // Debug log
+          
+          const response = await apiRequest('/auth/signup', {
+            method: 'POST',
+            body: JSON.stringify(requestBody)
+          });
+          
+          console.log('Signup response:', response); // Debug log
+          
+          if (response.success) {
+            // Store auth data
+            auth.setToken(response.data.token);
+            auth.setUser(response.data.user);
+            
+            showNotification('Account created successfully! Welcome to EcoFinds.', 'success');
+            
+            // Redirect to home page
+            setTimeout(() => {
+              window.location.href = '/home.html';
+            }, 1500);
+          }
+          
+        } catch (error) {
+          console.error('Signup error:', error);
+          document.getElementById('generalError').textContent = 
+            error.message || 'Registration failed. Please try again.';
+        } finally {
+          setLoading(false);
+        }
+      });
+      
+      function validateForm(name, email, password, confirmPassword) {
+        let isValid = true;
+        
+        if (!name || name.length < 2) {
+          document.getElementById('nameError').textContent = 'Name must be at least 2 characters';
+          isValid = false;
+        }
+        
+        if (!email) {
+          document.getElementById('emailError').textContent = 'Email is required';
+          isValid = false;
+        } else if (!isValidEmail(email)) {
+          document.getElementById('emailError').textContent = 'Please enter a valid email address';
+          isValid = false;
+        }
+        
+        if (!password) {
+          document.getElementById('passwordError').textContent = 'Password is required';
+          isValid = false;
+        } else if (password.length < 6) {
+          document.getElementById('passwordError').textContent = 'Password must be at least 6 characters';
+          isValid = false;
+        }
+        
+        if (password !== confirmPassword) {
+          document.getElementById('confirmPasswordError').textContent = 'Passwords do not match';
+          isValid = false;
+        }
+        
+        return isValid;
+      }
+      
+      function clearErrors() {
+        document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+      }
+      
+      function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+      
+      function setLoading(loading) {
+        const signupBtn = document.getElementById('signupBtn');
+        const signupText = document.getElementById('signupText');
+        const signupSpinner = document.getElementById('signupSpinner');
+        
+        signupBtn.disabled = loading;
+        signupText.style.display = loading ? 'none' : 'inline';
+        signupSpinner.style.display = loading ? 'inline' : 'none';
+      }
+    });
+  </script>
 </body>
 </html>

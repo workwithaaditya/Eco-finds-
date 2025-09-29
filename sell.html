@@ -3,50 +3,308 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sell on EcoFinds (LocalStorage)</title>
+  <title>Sell on EcoFinds - List Your Product</title>
   <link rel="stylesheet" href="sell.css">
+  <style>
+    .error-message {
+      color: #d32f2f;
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      display: block;
+      min-height: 1rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .spinner {
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .auth-required {
+      text-align: center;
+      padding: 2rem;
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 8px;
+      margin: 2rem 0;
+    }
+  </style>
 </head>
 <body>
   <header>
     <h1 class="logo">🌿 EcoFinds</h1>
     <nav>
       <a href="home.html">Home</a>
-      <a href="buy.html">Buy</a>
+      <a href="marketplace.html">Marketplace</a>
       <a href="sell.html" class="active">Sell</a>
-      <a href="mypurchases.html">My Purchases</a>
-      <a href="sustainability.html">Sustainability</a>
-      <a href="about.html">About</a>
+      <a href="mypurchases.html" id="nav-purchases">My Purchases</a>
+      <a href="#" id="nav-auth">Login</a>
     </nav>
   </header>
 
   <main>
-    <section class="sell-form-section">
-      <h2>Sell / Trade Your Product</h2>
-      <form class="sell-form">
-        <label for="name">Product Name</label>
-        <input type="text" id="name" placeholder="Enter product name" required>
+    <!-- Auth Required Message -->
+    <div id="authRequired" class="auth-required" style="display: none;">
+      <h3>🔒 Login Required</h3>
+      <p>You need to be logged in to sell products on EcoFinds.</p>
+      <div style="margin-top: 1rem;">
+        <a href="login.html" class="submit-btn" style="margin-right: 1rem;">Login</a>
+        <a href="signup.html" class="submit-btn">Sign Up</a>
+      </div>
+    </div>
 
-        <label for="description">Product Description</label>
-        <textarea id="description" rows="4" placeholder="Describe your product..." required></textarea>
+    <!-- Sell Form -->
+    <section class="sell-form-section" id="sellForm" style="display: none;">
+      <h2>📦 List Your Product for Sale</h2>
+      <p style="color: #666; margin-bottom: 2rem;">Help others find sustainable products while earning some money!</p>
+      
+      <form id="productForm">
+        <div class="form-group">
+          <label for="title">Product Title *</label>
+          <input type="text" id="title" placeholder="e.g., MacBook Pro 13\" - Like New" required>
+          <span class="error-message" id="titleError"></span>
+        </div>
 
-        <label for="price">Price (₹)</label>
-        <input type="number" id="price" placeholder="Enter price" required>
+        <div class="form-group">
+          <label for="description">Product Description *</label>
+          <textarea id="description" rows="4" placeholder="Describe your product in detail - condition, usage, why you're selling..." required></textarea>
+          <span class="error-message" id="descriptionError"></span>
+        </div>
 
-        <label for="category">Category</label>
-        <select id="category" required>
-          <option value="">-- Select Category --</option>
-          <option value="electronics">Electronics</option>
-          <option value="furniture">Furniture</option>
-          <option value="clothing">Clothing</option>
-          <option value="books">Books</option>
-          <option value="other">Other</option>
-        </select>
+        <div class="form-group">
+          <label for="price">Price (₹) *</label>
+          <input type="number" id="price" placeholder="Enter price" min="1" required>
+          <span class="error-message" id="priceError"></span>
+        </div>
 
-        <label for="trade">Trade Option</label>
-        <select id="trade">
-          <option value="no">No Trade</option>
-          <option value="yes">Available for Trade</option>
-        </select>
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select id="category" required>
+            <option value="">-- Select Category --</option>
+            <option value="ELECTRONICS">Electronics</option>
+            <option value="FURNITURE">Furniture</option>
+            <option value="CLOTHING">Clothing</option>
+            <option value="BOOKS">Books</option>
+            <option value="VEHICLES">Vehicles</option>
+            <option value="HOME_GARDEN">Home & Garden</option>
+            <option value="SPORTS">Sports</option>
+            <option value="TOYS">Toys</option>
+            <option value="OTHER">Other</option>
+          </select>
+          <span class="error-message" id="categoryError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="condition">Condition *</label>
+          <select id="condition" required>
+            <option value="GOOD">Good</option>
+            <option value="NEW">New</option>
+            <option value="LIKE_NEW">Like New</option>
+            <option value="FAIR">Fair</option>
+            <option value="POOR">Poor</option>
+          </select>
+          <span class="error-message" id="conditionError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="location">Location (Optional)</label>
+          <input type="text" id="location" placeholder="e.g., Bangalore, Karnataka">
+          <span class="error-message" id="locationError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="imageUrl">Image URL (Optional)</label>
+          <input type="url" id="imageUrl" placeholder="https://example.com/image.jpg">
+          <span class="error-message" id="imageUrlError"></span>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="isNegotiable" checked>
+            Price is negotiable
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span id="submitText">📦 List Product</span>
+          <span id="submitSpinner" class="spinner" style="display: none;">⏳</span>
+        </button>
+        
+        <div class="error-message" id="generalError"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>🌿 EcoFinds &copy; 2025 | Building a sustainable future</p>
+  </footer>
+
+  <script src="public/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      updateNavigation();
+      checkAuthentication();
+      setupForm();
+    });
+
+    function updateNavigation() {
+      const navAuth = document.getElementById('nav-auth');
+      const navPurchases = document.getElementById('nav-purchases');
+      
+      if (auth.isAuthenticated()) {
+        const user = auth.getUser();
+        navAuth.textContent = `Hello, ${user.name}`;
+        navAuth.href = '#';
+        navAuth.onclick = (e) => {
+          e.preventDefault();
+          if (confirm('Logout?')) auth.logout();
+        };
+        navPurchases.style.display = 'inline';
+      } else {
+        navAuth.textContent = 'Login';
+        navAuth.href = 'login.html';
+        navPurchases.style.display = 'none';
+      }
+    }
+
+    function checkAuthentication() {
+      const authRequired = document.getElementById('authRequired');
+      const sellForm = document.getElementById('sellForm');
+      
+      if (auth.isAuthenticated()) {
+        authRequired.style.display = 'none';
+        sellForm.style.display = 'block';
+      } else {
+        authRequired.style.display = 'block';
+        sellForm.style.display = 'none';
+      }
+    }
+
+    function setupForm() {
+      const form = document.getElementById('productForm');
+      if (!form) return;
+      
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!auth.isAuthenticated()) {
+          showNotification('Please login to sell products', 'error');
+          window.location.href = 'login.html';
+          return;
+        }
+        
+        // Clear previous errors
+        clearErrors();
+        
+        const formData = {
+          title: document.getElementById('title').value.trim(),
+          description: document.getElementById('description').value.trim(),
+          price: parseFloat(document.getElementById('price').value),
+          category: document.getElementById('category').value,
+          condition: document.getElementById('condition').value,
+          location: document.getElementById('location').value.trim() || undefined,
+          imageUrl: document.getElementById('imageUrl').value.trim() || undefined,
+          isNegotiable: document.getElementById('isNegotiable').checked
+        };
+        
+        if (!validateForm(formData)) {
+          return;
+        }
+        
+        try {
+          setLoading(true);
+          
+          const response = await apiRequest('/products', {
+            method: 'POST',
+            body: JSON.stringify(formData)
+          });
+          
+          if (response.success) {
+            showNotification('🎉 Product listed successfully!', 'success');
+            form.reset();
+            
+            // Redirect to marketplace after 2 seconds
+            setTimeout(() => {
+              window.location.href = 'marketplace.html';
+            }, 2000);
+          }
+          
+        } catch (error) {
+          console.error('Create product error:', error);
+          document.getElementById('generalError').textContent = 
+            error.message || 'Failed to create product. Please try again.';
+        } finally {
+          setLoading(false);
+        }
+      });
+    }
+    
+    function validateForm(data) {
+      let isValid = true;
+      
+      if (!data.title || data.title.length < 3) {
+        document.getElementById('titleError').textContent = 'Title must be at least 3 characters';
+        isValid = false;
+      }
+      
+      if (!data.description || data.description.length < 10) {
+        document.getElementById('descriptionError').textContent = 'Description must be at least 10 characters';
+        isValid = false;
+      }
+      
+      if (!data.price || data.price <= 0) {
+        document.getElementById('priceError').textContent = 'Price must be greater than 0';
+        isValid = false;
+      }
+      
+      if (!data.category) {
+        document.getElementById('categoryError').textContent = 'Please select a category';
+        isValid = false;
+      }
+      
+      if (!data.condition) {
+        document.getElementById('conditionError').textContent = 'Please select a condition';
+        isValid = false;
+      }
+      
+      if (data.imageUrl && !isValidUrl(data.imageUrl)) {
+        document.getElementById('imageUrlError').textContent = 'Please enter a valid URL';
+        isValid = false;
+      }
+      
+      return isValid;
+    }
+    
+    function clearErrors() {
+      document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+    }
+    
+    function isValidUrl(string) {
+      try {
+        new URL(string);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+    
+    function setLoading(loading) {
+      const submitBtn = document.getElementById('submitBtn');
+      const submitText = document.getElementById('submitText');
+      const submitSpinner = document.getElementById('submitSpinner');
+      
+      if (submitBtn) {
+        submitBtn.disabled = loading;
+        submitText.style.display = loading ? 'none' : 'inline';
+        submitSpinner.style.display = loading ? 'inline' : 'none';
+      }
+    }
+  </script>
+</body>
+</html>
 
         <button type="submit" class="submit-btn">Post Product</button>
       </form>
